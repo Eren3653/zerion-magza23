@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zerion Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080810; --surface:#10101c; --surface2:#181828;
+  --border:#252538; --accent:#7c6fff; --accent2:#ff6b8a;
+  --accent3:#3df0a0; --text:#eeeef8; --muted:#6868a0; --card:#12121e;
+  --shadow:0 8px 40px rgba(124,111,255,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* ─ NAV ─ */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(8,8,16,.88);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;letter-spacing:-1px;cursor:pointer}
+.logo span{color:var(--accent)}
+.nav-right{display:flex;align-items:center;gap:1.2rem}
+.cart-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:.5rem 1.2rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;display:flex;align-items:center;gap:.5rem;transition:all .2s}
+.cart-btn:hover{opacity:.85;transform:translateY(-1px)}
+.cart-count{background:rgba(255,255,255,.2);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+
+/* ─ PAGES ─ */
+.page{display:none;padding-top:72px;min-height:100vh}
+.page.active{display:block}
+
+/* ─ HERO ─ */
+.hero{padding:5rem 2rem 3rem;text-align:center;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(124,111,255,.14) 0%,transparent 70%);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,rgba(61,240,160,.05) 0%,transparent 60%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(124,111,255,.12);border:1px solid rgba(124,111,255,.25);border-radius:20px;padding:.35rem 1rem;font-size:.8rem;color:var(--accent);margin-bottom:1.5rem}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(3rem,7vw,5.5rem);font-weight:800;line-height:1;letter-spacing:-2px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);margin:1.2rem auto 0;max-width:440px;font-size:1rem;line-height:1.7}
+
+/* ─ PRODUCTS ─ */
+.section{padding:2rem;max-width:1200px;margin:0 auto}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.8rem}
+.section-title{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700}
+.cat-filters{display:flex;gap:.5rem;flex-wrap:wrap}
+.cat-btn{padding:.35rem .9rem;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:.82rem;font-family:'DM Sans',sans-serif;transition:.2s}
+.cat-btn:hover,.cat-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem}
+.product-card{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s;cursor:default}
+.product-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:rgba(124,111,255,.3)}
+.product-img{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:4.5rem;background:linear-gradient(135deg,#111128 0%,#1a1a30 100%);user-select:none;position:relative;overflow:hidden}
+.product-img .img-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.95}
+.product-info{padding:1.1rem}
+.product-tag{display:inline-block;background:rgba(124,111,255,.12);color:var(--accent);border-radius:6px;padding:.15rem .55rem;font-size:.75rem;margin-bottom:.6rem}
+.product-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:.3rem}
+.product-desc{color:var(--muted);font-size:.83rem;line-height:1.5;margin-bottom:.7rem}
+.stock-badge{display:inline-block;font-size:.75rem;padding:.2rem .55rem;border-radius:6px;margin-bottom:.7rem}
+.in-stock{background:rgba(61,240,160,.1);color:var(--accent3)}
+.out-stock{background:rgba(255,107,138,.1);color:var(--accent2)}
+.product-footer{display:flex;align-items:center;justify-content:space-between}
+.product-price{font-weight:700;font-size:1.15rem;color:var(--accent3)}
+.add-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:.42rem 1rem;cursor:pointer;font-size:.85rem;font-weight:500;font-family:'DM Sans',sans-serif;transition:all .2s}
+.add-btn:hover{opacity:.8;transform:scale(1.03)}
+.add-btn:disabled{background:var(--surface2);color:var(--muted);cursor:default;transform:none}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-state .icon{font-size:3.5rem;margin-bottom:1rem;display:block}
+
+/* ─ CART PAGE ─ */
+.cart-container{max-width:780px;margin:0 auto;padding:2rem}
+.page-title{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;margin-bottom:1.5rem}
+.cart-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;margin-bottom:.8rem;flex-wrap:wrap;transition:.2s}
+.cart-item:hover{border-color:rgba(124,111,255,.2)}
+.cart-thumb{width:56px;height:56px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;background-size:cover;background-position:center}
+.cart-info{flex:1;min-width:120px}
+.cart-item-name{font-weight:600;font-size:.95rem;margin-bottom:.2rem}
+.cart-item-price{color:var(--accent3);font-weight:700}
+.qty-control{display:flex;align-items:center;gap:.5rem}
+.qty-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:.15s}
+.qty-btn:hover{background:var(--accent);border-color:var(--accent)}
+.qty-num{min-width:24px;text-align:center;font-weight:600}
+.remove-btn{background:rgba(255,107,138,.1);color:var(--accent2);border:1px solid rgba(255,107,138,.2);border-radius:8px;padding:.35rem .8rem;cursor:pointer;font-size:.8rem;white-space:nowrap;transition:.15s}
+.remove-btn:hover{background:rgba(255,107,138,.2)}
+.cart-summary{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-top:1.5rem}
+.cart-total{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:1rem}
+.checkout-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:1rem;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:all .2s;letter-spacing:.3px}
+.checkout-btn:hover{opacity:.85;transform:translateY(-1px)}
+
+/* ─ CHECKOUT MODAL ─ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:2rem;width:min(540px,100%);max-height:90vh;overflow-y:auto;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.modal-head h2{font-family:'Syne',sans-serif;font-size:1.4rem}
+.close-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:.15s}
+.close-btn:hover{color:var(--text)}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.4rem}
+.form-group input,.form-group textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:.7rem 1rem;font-size:.9rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.payment-box{background:rgba(124,111,255,.07);border:1px solid rgba(124,111,255,.18);border-radius:12px;padding:1rem 1.1rem;margin:1rem 0}
+.payment-box h4{color:var(--accent);font-size:.88rem;margin-bottom:.4rem}
+.payment-box p{font-size:.83rem;color:var(--muted);line-height:1.7}
+.payment-amount{font-size:1.3rem;font-weight:700;color:var(--accent3);margin-top:.4rem}
+.submit-btn{width:100%;background:var(--accent3);color:#000;border:none;border-radius:12px;padding:1rem;font-size:1rem;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;margin-top:.5rem;transition:all .2s}
+.submit-btn:hover{opacity:.85;transform:translateY(-1px)}
+.success-box{text-align:center;padding:2.5rem 1rem}
+.success-icon{font-size:4.5rem;margin-bottom:1rem;display:block}
+.success-box h3{font-family:'Syne',sans-serif;font-size:1.6rem;margin-bottom:.7rem}
+.success-box p{color:var(--muted);font-size:.9rem;line-height:1.7}
+.order-id-badge{display:inline-block;background:rgba(124,111,255,.12);border:1px solid rgba(124,111,255,.25);border-radius:8px;padding:.4rem 1rem;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;margin:.8rem 0}
+
+/* ─ TOAST ─ */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:.75rem 1.4rem;z-index:400;font-size:.88rem;pointer-events:none;opacity:0;transform:translateY(10px);transition:.3s;max-width:300px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{border-color:rgba(61,240,160,.35)}
+.toast.error{border-color:rgba(255,107,138,.35)}
+
+/* ─ RESPONSIVE ─ */
+@media(max-width:600px){
+  .form-row{grid-template-columns:1fr}
+  .nav-right .nav-link{display:none}
+  .modal{padding:1.4rem;border-radius:16px}
+  .modal-head h2{font-size:1.1rem}
+  .cart-item{gap:.6rem}
+  .cart-thumb{width:44px;height:44px;font-size:1.6rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showPage('store')">Zer<span>ion</span></div>
+  <div class="nav-right">
+    <a class="cat-btn" onclick="showPage('store')" style="text-decoration:none;border:none;color:var(--muted)">🏪 Mağaza</a>
+    <button class="cart-btn" onclick="showPage('cart')">
+      🛒 Sepet <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- STORE PAGE -->
+<div id="page-store" class="page active">
+  <div class="hero">
+    <div class="hero-badge">✦ Yeni Sezon Koleksiyonu</div>
+    <h1>Zerion<br><em>Store</em></h1>
+    <p>Premium ürünler, güvenli ödeme.<br>Hızlı ve güvenilir teslimat.</p>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Tüm Ürünler</div>
+      <div class="cat-filters" id="catFilters"></div>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+</div>
+
+<!-- CART PAGE -->
+<div id="page-cart" class="page">
+  <div class="cart-container">
+    <div class="page-title">🛒 Sepetim</div>
+    <div id="cartItems"></div>
+    <div id="cartSummary" style="display:none" class="cart-summary">
+      <div class="cart-total" id="cartTotal"></div>
+      <button class="checkout-btn" onclick="openCheckout()">Ödemeye Geç →</button>
+    </div>
+    <div id="cartEmpty" class="empty-state">
+      <span class="icon">🛒</span>
+      <p>Sepetiniz boş.<br><a href="#" onclick="showPage('store')" style="color:var(--accent)">Alışverişe başla →</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="overlay" id="checkoutOverlay">
+  <div class="modal">
+    <div id="checkoutForm">
+      <div class="modal-head">
+        <h2>💳 Sipariş Bilgileri</h2>
+        <button class="close-btn" onclick="closeCheckout()">✕</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Ad</label><input id="cAd" placeholder="Adınız"></div>
+        <div class="form-group"><label>Soyad</label><input id="cSoyad" placeholder="Soyadınız"></div>
+      </div>
+      <div class="form-group"><label>E-posta</label><input id="cEmail" type="email" placeholder="ornek@email.com"></div>
+      <div class="form-group"><label>Telefon</label><input id="cPhone" placeholder="+90 5XX XXX XX XX"></div>
+      <div class="form-group">
+        <label>Gmail Teslimat Adresi</label>
+        <div style="position:relative">
+          <span style="position:absolute;left:.85rem;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none">📧</span>
+          <input id="cGmail" type="email" placeholder="ornek@gmail.com" style="padding-left:2.4rem">
+        </div>
+        <div style="font-size:.77rem;color:var(--muted);margin-top:.35rem">Dijital ürününüz bu Gmail adresine teslim edilecektir.</div>
+      </div>
+      <div class="payment-box">
+        <h4>💸 Ödeme Yöntemi: EFT / Havale</h4>
+        <p>Siparişinizi onayladıktan sonra ödeme talimatları e-posta adresinize gönderilecektir. Açıklamaya sipariş numaranızı yazmayı unutmayın.</p>
+        <div class="payment-amount" id="checkoutTotal"></div>
+      </div>
+      <button class="submit-btn" onclick="submitOrder()">✅ Siparişi Onayla</button>
+    </div>
+    <div id="checkoutSuccess" class="success-box" style="display:none">
+      <span class="success-icon">✅</span>
+      <h3>Sipariş Alındı!</h3>
+      <div class="order-id-badge" id="successOrderId"></div>
+      <p id="successMsg"></p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SHARED DB -->
+<script>
+// ─── ZerionDB (inline, tek dosya çalışması için) ───────────────────────
+const ZerionDB = (() => {
+  const KEYS = { products:'zerion_products', orders:'zerion_orders', nextOid:'zerion_next_oid' };
+  const DEFAULT_PRODUCTS = [
+    {id:1,name:'Zerion Pro Kılıf',emoji:'📱',desc:'Premium deri telefon kılıfı, her modele uyumlu.',price:299,stock:15,cat:'Aksesuar',image:''},
+    {id:2,name:'Wireless Şarj Pad',emoji:'⚡',desc:'15W hızlı kablosuz şarj pedi, LED göstergeli.',price:449,stock:8,cat:'Elektronik',image:''},
+    {id:3,name:'Zerion Cap',emoji:'🧢',desc:'Özel nakışlı premium kep, ayarlanabilir beden.',price:199,stock:20,cat:'Giyim',image:''},
+    {id:4,name:'Sticker Pack',emoji:'🎨',desc:'10 adet özel tasarım Zerion sticker seti.',price:79,stock:50,cat:'Koleksiyon',image:''},
+    {id:5,name:'Bluetooth Kulaklık',emoji:'🎧',desc:'40 saat pil ömrü, aktif gürültü engelleme.',price:899,stock:5,cat:'Elektronik',image:''},
+    {id:6,name:'Zerion Tshirt',emoji:'👕',desc:'%100 organik pamuk, unisex tasarım.',price:249,stock:12,cat:'Giyim',image:''},
+  ];
+  const read  = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } };
+  const write = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+  const emit  = (e,d) => window.dispatchEvent(new CustomEvent('zerion:'+e,{detail:d}));
+
+  function getProducts(){
+    let p = read(KEYS.products);
+    if(!p||!Array.isArray(p)||!p.length){ p=DEFAULT_PRODUCTS.map(x=>({...x})); write(KEYS.products,p); }
+    return p;
+  }
+  function saveProducts(list){ write(KEYS.products,list); emit('products_changed',list); }
+  function addProduct(data){
+    const list=getProducts();
+    const id=list.length?Math.max(...list.map(p=>p.id))+1:1;
+    const p={id,name:data.name||'Ürün',emoji:data.emoji||'📦',desc:data.desc||'',price:parseFloat(data.price)||0,stock:parseInt(data.stock)||0,cat:data.cat||'Genel',image:data.image||''};
+    list.push(p); saveProducts(list); return p;
+  }
+  function updateProduct(id,data){
+    const list=getProducts(); const i=list.findIndex(p=>p.id===id); if(i===-1)return null;
+    list[i]={...list[i],...data}; saveProducts(list); return list[i];
+  }
+  function deleteProduct(id){ saveProducts(getProducts().filter(p=>p.id!==id)); emit('product_deleted',{id}); }
+  function updateStock(id,n){ return updateProduct(id,{stock:Math.max(0,parseInt(n)||0)}); }
+  function getOrders(){ return read(KEYS.orders)||[]; }
+  function getNextOid(){ return parseInt(localStorage.getItem(KEYS.nextOid)||'1001'); }
+  function addOrder(customer,cartItems){
+    const oid=getNextOid(); const orders=getOrders();
+    const order={id:'ZRN-'+oid,date:new Date().toLocaleString('tr-TR'),customer,
+      items:cartItems.map(c=>({id:c.id,name:c.name,qty:c.qty,price:c.price})),
+      total:cartItems.reduce((s,c)=>s+c.price*c.qty,0),status:'pending'};
+    orders.unshift(order); write(KEYS.orders,orders); write(KEYS.nextOid,String(oid+1));
+    // Stok düş
+    const list=getProducts();
+    cartItems.forEach(c=>{ const p=list.find(x=>x.id===c.id); if(p) p.stock=Math.max(0,p.stock-c.qty); });
+    saveProducts(list);
+    emit('order_created',order); return order;
+  }
+  function confirmOrder(orderId){
+    const orders=getOrders(); const o=orders.find(x=>x.id===orderId); if(!o)return;
+    o.status='confirmed'; write(KEYS.orders,orders); emit('order_updated',o);
+  }
+  function deleteOrder(orderId){
+    write(KEYS.orders,getOrders().filter(x=>x.id!==orderId)); emit('order_deleted',{id:orderId});
+  }
+  function getStats(){
+    const p=getProducts(),o=getOrders();
+    return{totalProducts:p.length,totalOrders:o.length,
+      pendingOrders:o.filter(x=>x.status==='pending').length,
+      confirmedOrders:o.filter(x=>x.status==='confirmed').length,
+      totalRevenue:o.filter(x=>x.status==='confirmed').reduce((s,x)=>s+x.total,0)};
+  }
+  window.addEventListener('storage',e=>{
+    if(e.key===KEYS.products)emit('products_changed',getProducts());
+    if(e.key===KEYS.orders)emit('orders_changed',getOrders());
+  });
+  return{getProducts,saveProducts,addProduct,updateProduct,deleteProduct,updateStock,getOrders,addOrder,confirmOrder,deleteOrder,getStats};
+})();
+</script>
+
+<script>
+// ─── STORE LOGIC ────────────────────────────────────────────────────────
+let cart = [];
+let activeFilter = 'all';
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'cart') renderCart();
+}
+
+function renderProducts() {
+  const products = ZerionDB.getProducts();
+  const grid = document.getElementById('productsGrid');
+
+  // Kategori filtreleri
+  const cats = ['all', ...new Set(products.map(p => p.cat))];
+  document.getElementById('catFilters').innerHTML = cats.map(c => `
+    <button class="cat-btn ${activeFilter === c ? 'active' : ''}" onclick="filterCat('${c}')">
+      ${c === 'all' ? 'Tümü' : c}
+    </button>
+  `).join('');
+
+  const filtered = activeFilter === 'all' ? products : products.filter(p => p.cat === activeFilter);
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state"><span class="icon">📦</span><p>Bu kategoride ürün yok.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const thumbContent = p.image
+      ? `<div class="img-bg" style="background-image:url('${p.image}')"></div>`
+      : p.emoji;
+    return `
+    <div class="product-card">
+      <div class="product-img">${thumbContent}</div>
+      <div class="product-info">
+        <span class="product-tag">${p.cat}</span>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <span class="stock-badge ${p.stock > 0 ? 'in-stock' : 'out-stock'}">
+          ${p.stock > 0 ? '✓ Stokta ' + p.stock + ' adet' : '✗ Tükendi'}
+        </span>
+        <div class="product-footer">
+          <div class="product-price">₺${p.price.toLocaleString('tr-TR')}</div>
+          ${p.stock > 0
+            ? `<button class="add-btn" onclick="addToCart(${p.id})">Sepete Ekle</button>`
+            : `<span style="font-size:.8rem;color:var(--muted)">Stok yok</span>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterCat(cat) {
+  activeFilter = cat;
+  renderProducts();
+}
+
+function addToCart(id) {
+  const products = ZerionDB.getProducts();
+  const p = products.find(x => x.id === id);
+  if (!p || p.stock <= 0) { toast('Bu ürün stokta yok!', 'error'); return; }
+  const existing = cart.find(c => c.id === id);
+  if (existing) {
+    if (existing.qty >= p.stock) { toast('⚠️ Maksimum stok adedine ulaştınız!', 'error'); return; }
+    existing.qty++;
+  } else {
+    cart.push({ ...p, qty: 1 });
+  }
+  updateCartCount();
+  toast(`✅ ${p.name} sepete eklendi!`, 'success');
+}
+
+function updateCartCount() {
+  document.getElementById('cartCount').textContent = cart.reduce((s, c) => s + c.qty, 0);
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const summary   = document.getElementById('cartSummary');
+  const empty     = document.getElementById('cartEmpty');
+  if (!cart.length) {
+    container.innerHTML = '';
+    summary.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  summary.style.display = 'block';
+  container.innerHTML = cart.map(item => {
+    const thumb = item.image
+      ? `style="background-image:url('${item.image}');background-size:cover;background-position:center"`
+      : '';
+    const thumbContent = item.image ? '' : item.emoji;
+    return `
+    <div class="cart-item">
+      <div class="cart-thumb" ${thumb}>${thumbContent}</div>
+      <div class="cart-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">₺${(item.price * item.qty).toLocaleString('tr-TR')}</div>
+      </div>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${item.id})">Kaldır</button>
+    </div>`;
+  }).join('');
+  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  document.getElementById('cartTotal').textContent = 'Toplam: ₺' + total.toLocaleString('tr-TR');
+}
+
+function changeQty(id, delta) {
+  const item    = cart.find(c => c.id === id);
+  const product = ZerionDB.getProducts().find(p => p.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) {
+    cart = cart.filter(c => c.id !== id);
+  } else if (product && item.qty > product.stock) {
+    item.qty = product.stock;
+    toast('⚠️ Stok limiti!', 'error');
+  }
+  updateCartCount();
+  renderCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  updateCartCount();
+  renderCart();
+}
+
+// ─── CHECKOUT ──────────────────────────────────────────────────────────
+function getCartTotal() {
+  return cart.reduce((s, c) => s + c.price * c.qty, 0);
+}
+
+function openCheckout() {
+  if (!cart.length) return;
+  document.getElementById('checkoutSuccess').style.display = 'none';
+  document.getElementById('checkoutForm').style.display = 'block';
+  document.getElementById('checkoutTotal').textContent = '₺' + getCartTotal().toLocaleString('tr-TR');
+  document.getElementById('checkoutOverlay').classList.add('open');
+}
+
+function closeCheckout() {
+  document.getElementById('checkoutOverlay').classList.remove('open');
+}
+
+function submitOrder() {
+  const fields = [
+    ['cAd',    'Ad'],
+    ['cSoyad', 'Soyad'],
+    ['cEmail', 'E-posta'],
+    ['cPhone', 'Telefon'],
+    ['cGmail', 'Gmail Teslimat Adresi'],
+  ];
+  for (const [id, label] of fields) {
+    if (!document.getElementById(id).value.trim()) {
+      toast(`⚠️ ${label} alanı boş bırakılamaz!`, 'error');
+      document.getElementById(id).focus();
+      return;
+    }
+  }
+  // Gmail doğrulama
+  const gmail = document.getElementById('cGmail').value.trim();
+  if (!gmail.toLowerCase().endsWith('@gmail.com')) {
+    toast('⚠️ Geçerli bir Gmail adresi girin! (@gmail.com)', 'error');
+    document.getElementById('cGmail').focus();
+    return;
+  }
+
+  // Stok tekrar kontrol et (admin silmiş olabilir)
+  const products = ZerionDB.getProducts();
+  for (const item of cart) {
+    const p = products.find(x => x.id === item.id);
+    if (!p) { toast(`"${item.name}" artık mevcut değil. Sepetten çıkarılıyor.`, 'error'); cart = cart.filter(c => c.id !== item.id); updateCartCount(); renderCart(); closeCheckout(); return; }
+    if (p.stock < item.qty) { toast(`"${p.name}" için yeterli stok yok (${p.stock} adet mevcut).`, 'error'); return; }
+  }
+
+  const customer = {
+    name:  document.getElementById('cAd').value.trim() + ' ' + document.getElementById('cSoyad').value.trim(),
+    email: document.getElementById('cEmail').value.trim(),
+    phone: document.getElementById('cPhone').value.trim(),
+    gmail: document.getElementById('cGmail').value.trim(),
+  };
+
+  const order = ZerionDB.addOrder(customer, cart);
+
+  cart = [];
+  updateCartCount();
+  renderProducts(); // stok güncellenince mağazayı yenile
+
+  document.getElementById('checkoutForm').style.display = 'none';
+  document.getElementById('checkoutSuccess').style.display = 'block';
+  document.getElementById('successOrderId').textContent = order.id;
+  document.getElementById('successMsg').innerHTML = `
+    Sipariş numaranız: <strong>${order.id}</strong><br>
+    Dijital ürününüz <strong>${customer.gmail}</strong> adresine teslim edilecektir.<br>
+    Ödemenizi yaptıktan sonra siparişiniz onaylanacak ve en kısa sürede gönderilecektir.<br><br>
+    <small>Ödeme talimatları <strong>${customer.email}</strong> adresinize gönderilecektir.</small>
+  `;
+  setTimeout(closeCheckout, 7000);
+}
+
+// ─── TOAST ─────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (type ? ' ' + type : '') + ' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ─── REALTIME SYNC (admin değişiklik yaparsa otomatik yenile) ──────────
+window.addEventListener('zerion:products_changed', () => {
+  renderProducts();
+});
+window.addEventListener('storage', () => {
+  renderProducts();
+});
+
+// ─── INIT ──────────────────────────────────────────────────────────────
+renderProducts();
+</script>
+</body>
+</html>

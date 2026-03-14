@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zerion Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080810;--surface:#10101c;--surface2:#181828;
+  --border:#252538;--accent:#7c6fff;--accent2:#ff6b8a;
+  --accent3:#3df0a0;--text:#eeeef8;--muted:#6868a0;--card:#12121e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+
+/* ─ LOGIN ─ */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:2.5rem;width:min(400px,100%)}
+.login-card .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;margin-bottom:.3rem}
+.login-card .logo span{color:var(--accent)}
+.login-card .sub{color:var(--muted);font-size:.88rem;margin-bottom:2rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.4rem}
+.form-group input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:.75rem 1rem;font-size:.9rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.form-group input:focus{border-color:var(--accent)}
+.form-group input[type="file"]{padding:.55rem 1rem;cursor:pointer}
+.login-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:1rem;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;margin-top:.5rem;transition:all .2s}
+.login-btn:hover{opacity:.85;transform:translateY(-1px)}
+
+/* ─ DASHBOARD ─ */
+.dashboard{display:none;max-width:1140px;margin:0 auto;padding:2rem}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+header h1{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800}
+header h1 span{color:var(--accent)}
+.logout-btn{background:rgba(255,107,138,.1);color:var(--accent2);border:1px solid rgba(255,107,138,.2);border-radius:8px;padding:.5rem 1.2rem;cursor:pointer;font-size:.88rem;transition:.15s}
+.logout-btn:hover{background:rgba(255,107,138,.2)}
+
+/* ─ TABS ─ */
+.tabs{display:flex;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap}
+.tab{padding:.5rem 1.3rem;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;transition:.2s}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.section{display:none}
+.section.active{display:block}
+
+/* ─ STATS ─ */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem}
+.stat-label{font-size:.8rem;color:var(--muted);margin-bottom:.4rem}
+.stat-value{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800}
+.stat-value.green{color:var(--accent3)}
+.stat-value.purple{color:var(--accent)}
+
+/* ─ ADD PRODUCT FORM ─ */
+.add-form{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:2rem}
+.add-form h3{font-family:'Syne',sans-serif;font-size:1.1rem;margin-bottom:1.2rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.save-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:.75rem 2rem;cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;font-size:.9rem;margin-top:1rem;transition:all .2s}
+.save-btn:hover{opacity:.85}
+
+/* ─ PRODUCT ROWS ─ */
+.product-row{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;margin-bottom:.8rem;flex-wrap:wrap;transition:.2s}
+.product-row:hover{border-color:rgba(124,111,255,.2)}
+.prod-thumb{width:54px;height:54px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;background-size:cover;background-position:center}
+.prod-info{flex:1;min-width:130px}
+.prod-info strong{display:block;font-family:'Syne',sans-serif;font-size:.95rem}
+.prod-info span{font-size:.82rem;color:var(--muted)}
+.prod-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.btn-sm{padding:.38rem .85rem;border-radius:8px;cursor:pointer;font-size:.8rem;border:none;font-family:'DM Sans',sans-serif;font-weight:500;transition:.15s}
+.btn-blue{background:rgba(124,111,255,.12);color:var(--accent);border:1px solid rgba(124,111,255,.25)}
+.btn-blue:hover{background:rgba(124,111,255,.25)}
+.btn-green{background:rgba(61,240,160,.1);color:var(--accent3);border:1px solid rgba(61,240,160,.2)}
+.btn-green:hover{background:rgba(61,240,160,.2)}
+.btn-red{background:rgba(255,107,138,.1);color:var(--accent2);border:1px solid rgba(255,107,138,.2)}
+.btn-red:hover{background:rgba(255,107,138,.2)}
+
+/* ─ ORDERS ─ */
+.order-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem;margin-bottom:.9rem;transition:.2s}
+.order-card:hover{border-color:rgba(124,111,255,.15)}
+.order-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem}
+.order-id{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem}
+.badge{padding:.25rem .75rem;border-radius:20px;font-size:.77rem;font-weight:600}
+.badge-pending{background:rgba(255,204,0,.1);color:#ffcc00}
+.badge-confirmed{background:rgba(61,240,160,.1);color:var(--accent3)}
+.order-detail{font-size:.84rem;color:var(--muted);line-height:1.75}
+.order-amount{color:var(--accent3);font-weight:700;font-size:1rem}
+.order-actions{display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+
+/* ─ EDIT OVERLAY ─ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:2rem;width:min(500px,100%);max-height:90vh;overflow-y:auto;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.4rem}
+.modal-head h2{font-family:'Syne',sans-serif;font-size:1.3rem}
+.close-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:.15s}
+.close-btn:hover{color:var(--text)}
+
+/* ─ TOAST ─ */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:.75rem 1.4rem;z-index:400;font-size:.88rem;pointer-events:none;opacity:0;transform:translateY(10px);transition:.3s;max-width:300px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{border-color:rgba(61,240,160,.35)}
+.toast.error{border-color:rgba(255,107,138,.35)}
+
+.empty-state{text-align:center;padding:3rem;color:var(--muted)}
+.empty-state .icon{font-size:3rem;display:block;margin-bottom:.8rem}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <div class="logo">Zer<span>ion</span></div>
+    <div class="sub">Yönetici Paneli — Giriş yapın</div>
+    <div class="form-group"><label>Kullanıcı Adı</label><input type="text" id="loginUser" placeholder="admin"></div>
+    <div class="form-group"><label>Şifre</label><input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="login-btn" onclick="doLogin()">Giriş Yap →</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <header>
+    <h1>Zerion <span>Admin</span></h1>
+    <button class="logout-btn" onclick="doLogout()">Çıkış Yap</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(event,'stats')">📊 İstatistik</button>
+    <button class="tab" onclick="switchTab(event,'products')">📦 Ürünler</button>
+    <button class="tab" onclick="switchTab(event,'orders')">📋 Siparişler</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="section active" id="tab-stats">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Toplam Ürün</div><div class="stat-value purple" id="st-products">0</div></div>
+      <div class="stat-card"><div class="stat-label">Toplam Sipariş</div><div class="stat-value" id="st-orders">0</div></div>
+      <div class="stat-card"><div class="stat-label">Bekleyen</div><div class="stat-value" style="color:#ffcc00" id="st-pending">0</div></div>
+      <div class="stat-card"><div class="stat-label">Onaylanan</div><div class="stat-value green" id="st-confirmed">0</div></div>
+      <div class="stat-card"><div class="stat-label">Toplam Gelir (₺)</div><div class="stat-value green" id="st-revenue">0</div></div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="section" id="tab-products">
+    <div class="add-form">
+      <h3>+ Yeni Ürün Ekle</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Ürün Adı *</label><input id="pName" placeholder="Ürün adı"></div>
+        <div class="form-group"><label>Emoji / İkon</label><input id="pEmoji" placeholder="📦" maxlength="4"></div>
+      </div>
+      <div class="form-group"><label>Açıklama</label><input id="pDesc" placeholder="Kısa ürün açıklaması"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Fiyat (₺) *</label><input id="pPrice" type="number" min="0" placeholder="0"></div>
+        <div class="form-group"><label>Stok Adedi *</label><input id="pStock" type="number" min="0" placeholder="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Kategori</label><input id="pCat" placeholder="Elektronik, Giyim..."></div>
+        <div class="form-group"><label>Görsel (İsteğe bağlı)</label><input type="file" id="pImage" accept="image/*"></div>
+      </div>
+      <button class="save-btn" onclick="addProduct()">Ürünü Kaydet</button>
+    </div>
+    <div id="productsList"></div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="section" id="tab-orders">
+    <div id="ordersList"></div>
+  </div>
+</div>
+
+<!-- EDIT PRODUCT OVERLAY -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>✏️ Ürün Düzenle</h2>
+      <button class="close-btn" onclick="closeEdit()">✕</button>
+    </div>
+    <input type="hidden" id="editId">
+    <div class="form-row">
+      <div class="form-group"><label>Ürün Adı</label><input id="editName" placeholder="Ürün adı"></div>
+      <div class="form-group"><label>Emoji</label><input id="editEmoji" maxlength="4" placeholder="📦"></div>
+    </div>
+    <div class="form-group"><label>Açıklama</label><input id="editDesc" placeholder="Açıklama"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Fiyat (₺)</label><input id="editPrice" type="number" min="0"></div>
+      <div class="form-group"><label>Stok</label><input id="editStock" type="number" min="0"></div>
+    </div>
+    <div class="form-group"><label>Kategori</label><input id="editCat" placeholder="Kategori"></div>
+    <div class="form-group"><label>Yeni Görsel (İsteğe bağlı)</label><input type="file" id="editImage" accept="image/*"></div>
+    <button class="save-btn" onclick="saveEdit()">💾 Kaydet</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── ZerionDB (inline) ──────────────────────────────────────────────────
+const ZerionDB = (() => {
+  const KEYS = { products:'zerion_products', orders:'zerion_orders', nextOid:'zerion_next_oid' };
+  const DEFAULT_PRODUCTS = [
+    {id:1,name:'Zerion Pro Kılıf',emoji:'📱',desc:'Premium deri telefon kılıfı, her modele uyumlu.',price:299,stock:15,cat:'Aksesuar',image:''},
+    {id:2,name:'Wireless Şarj Pad',emoji:'⚡',desc:'15W hızlı kablosuz şarj pedi, LED göstergeli.',price:449,stock:8,cat:'Elektronik',image:''},
+    {id:3,name:'Zerion Cap',emoji:'🧢',desc:'Özel nakışlı premium kep, ayarlanabilir beden.',price:199,stock:20,cat:'Giyim',image:''},
+    {id:4,name:'Sticker Pack',emoji:'🎨',desc:'10 adet özel tasarım Zerion sticker seti.',price:79,stock:50,cat:'Koleksiyon',image:''},
+    {id:5,name:'Bluetooth Kulaklık',emoji:'🎧',desc:'40 saat pil ömrü, aktif gürültü engelleme.',price:899,stock:5,cat:'Elektronik',image:''},
+    {id:6,name:'Zerion Tshirt',emoji:'👕',desc:'%100 organik pamuk, unisex tasarım.',price:249,stock:12,cat:'Giyim',image:''},
+  ];
+  const read  = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } };
+  const write = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+  const emit  = (e,d) => window.dispatchEvent(new CustomEvent('zerion:'+e,{detail:d}));
+
+  function getProducts(){
+    let p = read(KEYS.products);
+    if(!p||!Array.isArray(p)||!p.length){ p=DEFAULT_PRODUCTS.map(x=>({...x})); write(KEYS.products,p); }
+    return p;
+  }
+  function saveProducts(list){ write(KEYS.products,list); emit('products_changed',list); }
+  function addProduct(data){
+    const list=getProducts();
+    const id=list.length?Math.max(...list.map(p=>p.id))+1:1;
+    const p={id,name:data.name||'Ürün',emoji:data.emoji||'📦',desc:data.desc||'',price:parseFloat(data.price)||0,stock:parseInt(data.stock)||0,cat:data.cat||'Genel',image:data.image||''};
+    list.push(p); saveProducts(list); return p;
+  }
+  function updateProduct(id,data){
+    const list=getProducts(); const i=list.findIndex(p=>p.id===id); if(i===-1)return null;
+    list[i]={...list[i],...data}; saveProducts(list); return list[i];
+  }
+  function deleteProduct(id){ saveProducts(getProducts().filter(p=>p.id!==id)); emit('product_deleted',{id}); }
+  function updateStock(id,n){ return updateProduct(id,{stock:Math.max(0,parseInt(n)||0)}); }
+  function getOrders(){ return read(KEYS.orders)||[]; }
+  function getNextOid(){ return parseInt(localStorage.getItem(KEYS.nextOid)||'1001'); }
+  function addOrder(customer,cartItems){
+    const oid=getNextOid(); const orders=getOrders();
+    const order={id:'ZRN-'+oid,date:new Date().toLocaleString('tr-TR'),customer,
+      items:cartItems.map(c=>({id:c.id,name:c.name,qty:c.qty,price:c.price})),
+      total:cartItems.reduce((s,c)=>s+c.price*c.qty,0),status:'pending'};
+    orders.unshift(order); write(KEYS.orders,orders); write(KEYS.nextOid,String(oid+1));
+    const list=getProducts();
+    cartItems.forEach(c=>{ const p=list.find(x=>x.id===c.id); if(p) p.stock=Math.max(0,p.stock-c.qty); });
+    saveProducts(list);
+    emit('order_created',order); return order;
+  }
+  function confirmOrder(orderId){
+    const orders=getOrders(); const o=orders.find(x=>x.id===orderId); if(!o)return;
+    o.status='confirmed'; write(KEYS.orders,orders); emit('order_updated',o);
+  }
+  function deleteOrder(orderId){ write(KEYS.orders,getOrders().filter(x=>x.id!==orderId)); emit('order_deleted',{id:orderId}); }
+  function getStats(){
+    const p=getProducts(),o=getOrders();
+    return{totalProducts:p.length,totalOrders:o.length,
+      pendingOrders:o.filter(x=>x.status==='pending').length,
+      confirmedOrders:o.filter(x=>x.status==='confirmed').length,
+      totalRevenue:o.filter(x=>x.status==='confirmed').reduce((s,x)=>s+x.total,0)};
+  }
+  window.addEventListener('storage',e=>{
+    if(e.key===KEYS.products)emit('products_changed',getProducts());
+    if(e.key===KEYS.orders)emit('orders_changed',getOrders());
+  });
+  return{getProducts,saveProducts,addProduct,updateProduct,deleteProduct,updateStock,getOrders,addOrder,confirmOrder,deleteOrder,getStats};
+})();
+</script>
+
+<script>
+// ─── ADMIN LOGIC ─────────────────────────────────────────────────────────
+const ADMIN = { user:'admin', pass:'zerion2024' };
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (u === ADMIN.user && p === ADMIN.pass) {
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    refreshAll();
+  } else {
+    toast('❌ Kullanıcı adı veya şifre hatalı!', 'error');
+  }
+}
+
+function doLogout() {
+  document.getElementById('loginWrap').style.display = 'flex';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function switchTab(e, name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function refreshAll() {
+  renderStats();
+  renderProducts();
+  renderOrders();
+}
+
+// ─── STATS ────────────────────────────────────────────────────────────────
+function renderStats() {
+  const s = ZerionDB.getStats();
+  document.getElementById('st-products').textContent  = s.totalProducts;
+  document.getElementById('st-orders').textContent    = s.totalOrders;
+  document.getElementById('st-pending').textContent   = s.pendingOrders;
+  document.getElementById('st-confirmed').textContent = s.confirmedOrders;
+  document.getElementById('st-revenue').textContent   = s.totalRevenue.toLocaleString('tr-TR');
+}
+
+// ─── IMAGE RESIZE HELPER ──────────────────────────────────────────────────
+function resizeImage(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = e => {
+      const img = new Image();
+      img.src = e.target.result;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX = 500;
+        const scale = img.width > MAX ? MAX / img.width : 1;
+        canvas.width  = img.width  * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+    };
+  });
+}
+
+// ─── PRODUCTS ────────────────────────────────────────────────────────────
+function renderProducts() {
+  const products = ZerionDB.getProducts();
+  const list = document.getElementById('productsList');
+  if (!products.length) {
+    list.innerHTML = '<div class="empty-state"><span class="icon">📦</span><p>Henüz ürün eklenmemiş.</p></div>';
+    return;
+  }
+  list.innerHTML = products.map(p => {
+    const thumbStyle = p.image
+      ? `background-image:url('${p.image}');background-size:cover;background-position:center;font-size:0`
+      : '';
+    return `
+    <div class="product-row">
+      <div class="prod-thumb" style="${thumbStyle}">${p.image ? '' : p.emoji}</div>
+      <div class="prod-info">
+        <strong>${p.name}</strong>
+        <span>${p.cat} • ₺${p.price.toLocaleString('tr-TR')} • Stok: <b style="color:${p.stock > 0 ? 'var(--accent3)' : 'var(--accent2)'}">${p.stock} adet</b></span>
+      </div>
+      <div class="prod-actions">
+        <button class="btn-sm btn-blue" onclick="openEdit(${p.id})">✏️ Düzenle</button>
+        <button class="btn-sm btn-green" onclick="quickStock(${p.id})">📦 Stok</button>
+        <button class="btn-sm btn-red" onclick="confirmDelete(${p.id})">🗑️ Sil</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function addProduct() {
+  const name  = document.getElementById('pName').value.trim();
+  const price = parseFloat(document.getElementById('pPrice').value);
+  const stock = parseInt(document.getElementById('pStock').value);
+  if (!name)         { toast('⚠️ Ürün adı zorunlu!', 'error'); return; }
+  if (isNaN(price))  { toast('⚠️ Geçerli fiyat girin!', 'error'); return; }
+  if (isNaN(stock))  { toast('⚠️ Geçerli stok girin!', 'error'); return; }
+
+  let image = '';
+  const fileInput = document.getElementById('pImage');
+  if (fileInput.files.length > 0) {
+    try { image = await resizeImage(fileInput.files[0]); }
+    catch { toast('⚠️ Görsel yüklenemedi, devam edildi.', 'error'); }
+  }
+
+  ZerionDB.addProduct({
+    name, price, stock, image,
+    emoji: document.getElementById('pEmoji').value.trim() || '📦',
+    desc:  document.getElementById('pDesc').value.trim(),
+    cat:   document.getElementById('pCat').value.trim() || 'Genel',
+  });
+
+  // Formu temizle
+  ['pName','pEmoji','pDesc','pPrice','pStock','pCat'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('pImage').value = '';
+
+  renderProducts();
+  renderStats();
+  toast('✅ Ürün başarıyla eklendi!', 'success');
+}
+
+function openEdit(id) {
+  const p = ZerionDB.getProducts().find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('editId').value    = id;
+  document.getElementById('editName').value  = p.name;
+  document.getElementById('editEmoji').value = p.emoji;
+  document.getElementById('editDesc').value  = p.desc;
+  document.getElementById('editPrice').value = p.price;
+  document.getElementById('editStock').value = p.stock;
+  document.getElementById('editCat').value   = p.cat;
+  document.getElementById('editImage').value = '';
+  document.getElementById('editOverlay').classList.add('open');
+}
+
+function closeEdit() {
+  document.getElementById('editOverlay').classList.remove('open');
+}
+
+async function saveEdit() {
+  const id    = parseInt(document.getElementById('editId').value);
+  const name  = document.getElementById('editName').value.trim();
+  const price = parseFloat(document.getElementById('editPrice').value);
+  const stock = parseInt(document.getElementById('editStock').value);
+  if (!name || isNaN(price) || isNaN(stock)) { toast('⚠️ Tüm zorunlu alanları doldurun!', 'error'); return; }
+
+  const data = {
+    name, price, stock,
+    emoji: document.getElementById('editEmoji').value.trim() || '📦',
+    desc:  document.getElementById('editDesc').value.trim(),
+    cat:   document.getElementById('editCat').value.trim() || 'Genel',
+  };
+
+  const fileInput = document.getElementById('editImage');
+  if (fileInput.files.length > 0) {
+    try { data.image = await resizeImage(fileInput.files[0]); }
+    catch { toast('⚠️ Görsel yüklenemedi.', 'error'); }
+  }
+
+  ZerionDB.updateProduct(id, data);
+  closeEdit();
+  renderProducts();
+  renderStats();
+  toast('✅ Ürün güncellendi!', 'success');
+}
+
+function confirmDelete(id) {
+  const p = ZerionDB.getProducts().find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`"${p.name}" ürününü silmek istediğinize emin misiniz?\nBu işlem geri alınamaz.`)) return;
+  ZerionDB.deleteProduct(id);
+  renderProducts();
+  renderStats();
+  toast('🗑️ Ürün silindi.', 'success');
+}
+
+function quickStock(id) {
+  const p = ZerionDB.getProducts().find(x => x.id === id);
+  if (!p) return;
+  const val = prompt(`"${p.name}"\nMevcut stok: ${p.stock}\nYeni stok miktarını girin:`, p.stock);
+  if (val === null) return;
+  const n = parseInt(val);
+  if (isNaN(n) || n < 0) { toast('⚠️ Geçersiz değer!', 'error'); return; }
+  ZerionDB.updateStock(id, n);
+  renderProducts();
+  renderStats();
+  toast('✅ Stok güncellendi!', 'success');
+}
+
+// ─── ORDERS ──────────────────────────────────────────────────────────────
+function renderOrders() {
+  const orders = ZerionDB.getOrders();
+  const list = document.getElementById('ordersList');
+  if (!orders.length) {
+    list.innerHTML = '<div class="empty-state"><span class="icon">📋</span><p>Henüz sipariş yok.</p></div>';
+    return;
+  }
+  list.innerHTML = orders.map(o => `
+    <div class="order-card">
+      <div class="order-head">
+        <span class="order-id">${o.id}</span>
+        <span class="badge ${o.status === 'confirmed' ? 'badge-confirmed' : 'badge-pending'}">
+          ${o.status === 'confirmed' ? '✓ Onaylandı' : '⏳ Ödeme Bekleniyor'}
+        </span>
+      </div>
+      <div class="order-detail">
+        <strong>${o.customer.name}</strong> — ${o.customer.email} — ${o.customer.phone}<br>
+        📧 Teslimat Gmail: <strong>${o.customer.gmail || o.customer.address || '—'}</strong><br>
+        🛍️ ${o.items.map(i => i.name + ' ×' + i.qty).join(', ')}<br>
+        <span class="order-amount">₺${o.total.toLocaleString('tr-TR')}</span> &nbsp;•&nbsp; ${o.date}
+      </div>
+      <div class="order-actions">
+        ${o.status === 'pending'
+          ? `<button class="btn-sm btn-green" onclick="doConfirmOrder('${o.id}')">✅ Ödeme Geldi — Onayla</button>`
+          : ''}
+        <button class="btn-sm btn-red" onclick="doDeleteOrder('${o.id}')">🗑️ Sil / İptal</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function doConfirmOrder(orderId) {
+  ZerionDB.confirmOrder(orderId);
+  renderOrders();
+  renderStats();
+  toast('✅ Sipariş onaylandı!', 'success');
+}
+
+function doDeleteOrder(orderId) {
+  if (!confirm('Siparişi silmek / iptal etmek istediğinize emin misiniz?')) return;
+  ZerionDB.deleteOrder(orderId);
+  renderOrders();
+  renderStats();
+  toast('🗑️ Sipariş silindi.', 'success');
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (type ? ' ' + type : '') + ' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// ─── REALTIME (mağaza sipariş verirse otomatik güncelle) ──────────────────
+window.addEventListener('zerion:order_created',  () => { renderOrders(); renderStats(); });
+window.addEventListener('zerion:products_changed',() => { renderProducts(); renderStats(); });
+window.addEventListener('storage', () => { if(document.getElementById('dashboard').style.display!=='none'){ refreshAll(); } });
+</script>
+</body>
+</html>
